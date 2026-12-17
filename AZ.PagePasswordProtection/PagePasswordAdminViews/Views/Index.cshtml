@@ -27,6 +27,11 @@
 
     <style>
         /* Built from the CMS's own Material components and palette (primary #0037ff, error #f33030, text #080736). */
+        /* Full width: lift the CMS grid's max-width so the screen uses the whole content area. */
+        .epi-pagePasswords .axiom-layout-grid-container,
+        .epi-pagePasswords .axiom-layout-grid,
+        .epi-pagePasswords .axiom-grid-container,
+        .epi-pagePasswords .axiom-grid { max-width: none; width: 100%; box-sizing: border-box; }
         .epi-pagePasswords {
             --pw-text: #080736;
             --pw-muted: #5b5e7d;
@@ -57,7 +62,7 @@
         .epi-pagePasswords .pw-issued { font: 600 1.5rem ui-monospace, Consolas, monospace; letter-spacing: .06em; color: var(--pw-text); background: #f6f7fc; border: 1px dashed #b9bedc; border-radius: 6px; padding: .7rem 1rem; display: inline-block; margin: .5rem 0; user-select: all; }
 
         /* Page tree. */
-        .epi-pagePasswords .pw-tree { border: 1px solid var(--pw-line); border-radius: 8px; padding: .5rem; background: #fff; max-width: 900px; }
+        .epi-pagePasswords .pw-tree { border: 1px solid var(--pw-line); border-radius: 8px; padding: .5rem; background: #fff; }
         .epi-pagePasswords .pw-tree ul { list-style: none; margin: 0; padding: 0; }
         .epi-pagePasswords .pw-tree ul ul { margin-left: 1.1rem; padding-left: .4rem; border-left: 1px solid var(--pw-line); }
         .epi-pagePasswords .pw-row { display: flex; align-items: center; gap: .35rem; min-height: 40px; padding: 0 .5rem 0 .25rem; border-radius: 6px; }
@@ -79,34 +84,21 @@
 <body class="epi-pagePasswords">
     <platform-navigation />
     <div style="height: calc(100vh - 40px); padding-top: 56px;">
-        <div class="axiom-layout-grid-container content-types-container">
-            <div class="axiom-layout-grid">
-                <div class="axiom-layout-grid__cell axiom-layout-grid__cell--span-4-small axiom-layout-grid__cell--span-8-medium axiom-layout-grid__cell--span-12-large axiom-layout-grid__cell--span-12-xlarge">
-                    <div class="axiom-grid__cell axiom-grid__cell--span-4-small axiom-grid__cell--span-8-medium axiom-grid__cell--span-12-large">
-                        <div class="axiom-grid-container soft-double--top soft-quad--sides" style="padding-bottom: 0;">
-                            <div class="axiom-grid">
-                                <div class="axiom-grid__cell axiom-grid__cell--span-4-small axiom-grid__cell--span-8-medium axiom-grid__cell--span-12-large">
-                                    <div class="epi-main-header">
-                                        <h1 class="axiom-typography--header1">Page Passwords</h1>
-                                    </div>
-                                </div>
-                                <div class="axiom-grid__cell axiom-grid__cell--span-4-small axiom-grid__cell--span-8-medium axiom-grid__cell--span-12-large">
-                                    <p class="epi-uif-typography mdc-typography--body1">
-                                        Protect a page with a shared password. Visitors see a password prompt instead of the page, and everything below a protected page is protected too.
-                                    </p>
-                                    <p class="epi-uif-typography mdc-typography--body2">
-                                        A child page with its own password overrides its parent's. There are no user accounts: whoever has the password can view the page.
-                                    </p>
-                                </div>
-                            </div>
+        <div class="epi-uif-grid mdc-layout-grid mdc-layout-grid--align-left">
+            <div class="mdc-layout-grid__inner">
+                <div class="epi-uif-grid-cell mdc-layout-grid__cell mdc-layout-grid__cell--span-12">
+                    <div>
+                        <div class="epi-main-header">
+                            <h1 class="axiom-typography--header1">Page Passwords</h1>
                         </div>
-                    </div>
-
-                    <div class="epi-paddingVertical-small">
-                        <div class="axiom-grid__cell axiom-grid__cell--span-4-small axiom-grid__cell--span-8-medium axiom-grid__cell--span-12-large">
-                            <div class="axiom-grid-container soft-double--top soft-quad--sides">
-                                <div class="axiom-grid">
-                                    <div class="axiom-grid__cell axiom-grid__cell--span-4-small axiom-grid__cell--span-8-medium axiom-grid__cell--span-12-large">
+                        <br />
+                        <p class="epi-uif-typography mdc-typography--body1">
+                            Protect a page with a shared password. Visitors see a password prompt instead of the page, and everything below a protected page is protected too.
+                        </p>
+                        <p class="epi-uif-typography mdc-typography--body2">
+                            A child page with its own password overrides its parent's. There are no user accounts: whoever has the password can view the page.
+                        </p>
+                        <br />
 
                                         @if (!string.IsNullOrEmpty(Model.Message))
                                         {
@@ -152,7 +144,7 @@
                                                     @foreach (var row in Model.Rows)
                                                     {
                                                         <tr>
-                                                            <td>@row.PageName</td>
+                                                            <td>@if (row.EditUrl != null) { <a class="link link--default" href="@row.EditUrl" target="_blank" rel="noopener" title="Open in CMS edit view">@row.PageName</a> } else { @row.PageName }</td>
                                                             <td>
                                                                 @if (row.HasStoredPassword)
                                                                 {
@@ -178,10 +170,6 @@
                                             </table>
                                         }
 
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
                     </div>
                 </div>
             </div>

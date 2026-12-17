@@ -138,6 +138,9 @@ public sealed class PagePasswordAdminController : Controller
         return Back(issuedFor: page.ContentGuid);
     }
 
+    private static string EditUrlFor(ContentReference link) =>
+        EPiServer.Shell.Paths.ProtectedRootPath + "cms/#context=epi.cms.contentdata:///" + link.ID;
+
     private IActionResult Screen(string? message, IssuedPassword? issued)
     {
         var model = new PagePasswordAdminViewModel { Message = message, Issued = issued };
@@ -147,6 +150,7 @@ public sealed class PagePasswordAdminController : Controller
             {
                 ContentGuid = c.ContentGuid,
                 PageName = _loader.TryGet<IContent>(c.ContentGuid, out var content) ? content.Name : "(page deleted)",
+                EditUrl = content == null ? null : EditUrlFor(content.ContentLink),
                 HasStoredPassword = !string.IsNullOrEmpty(c.EncryptedPassword),
                 SkipForCmsUsers = c.SkipForCmsUsers,
                 UpdatedUtc = c.UpdatedUtc,

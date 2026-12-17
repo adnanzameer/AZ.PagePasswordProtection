@@ -14,6 +14,8 @@ public sealed class ProtectedPageRow
 {
     public Guid ContentGuid { get; set; }
     public string PageName { get; set; } = "";
+    /// <summary>CMS edit-view address for the page, or null if the page no longer exists.</summary>
+    public string? EditUrl { get; set; }
     public bool HasStoredPassword { get; set; }
     public bool SkipForCmsUsers { get; set; }
     public DateTime UpdatedUtc { get; set; }
