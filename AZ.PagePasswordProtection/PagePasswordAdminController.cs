@@ -23,10 +23,39 @@ public sealed class PagePasswordAdminController : Controller
     { _store = store; _loader = loader; _urls = urls; _access = access; _log = log; }
 
     private string Who => User.Identity?.Name ?? "unknown";
+    // Every POST below redirects back here (Post/Redirect/Get), so refreshing the browser
+    // never re-submits an action, and the CMS shell loads normally on this URL.
+    // The redirect carries only a message index and a page GUID, never a password.
+    // The admin must hold the manage policy to see the password; each display is audit-logged.
+    private static readonly string[] Messages =
+    {
+        "No page found with that ID.",
+        "That page is not protected.",
+        "Signed-in CMS users can now view that page without the password.",
+        "Everyone, including CMS users, now needs the password for that page.",
+        "Protection removed. The page is now public."
+    };
 
     [HttpGet("")]
-    public IActionResult Index() => Screen(null, null);
+    public IActionResult Index([FromQuery] Guid? issued, [FromQuery] int? m)
+    {
+        IssuedPassword? card = null;
+        if (issued is { } guid
+            && _access.Get(guid) is { } cred && _store.RevealPassword(cred) is { } password
+            && _loader.TryGet<PageData>(guid, out var page))
+        {
+            _log.LogWarning("Page password shown after issue for {ContentGuid} to {User}", guid, Who);
+            card = new IssuedPassword(page.Name, password, _urls.GetUrl(page.ContentLink) ?? "");
+        }
+        var message = m is >= 0 && m < Messages.Length ? Messages[m.Value] : null;
+        return Screen(message, card);
+    }
 
+    private IActionResult Back(string? message = null, Guid? issuedFor = null)
+    {
+        var idx = message == null ? -1 : Array.IndexOf(Messages, message);
+        return RedirectToAction(nameof(Index), new { m = idx >= 0 ? idx : (int?)null, issued = issuedFor });
+    }
     /// <summary>One level of the page tree, loaded on demand when a node is expanded.</summary>
     [HttpGet("children")]
     public IActionResult Children([FromQuery] int parent)
@@ -59,7 +88,7 @@ public sealed class PagePasswordAdminController : Controller
     public IActionResult Protect([FromForm] string? pageId)
     {
         if (!int.TryParse(pageId, out var id) || !_loader.TryGet<PageData>(new ContentReference(id), out var page))
-            return Screen("No page found with that ID.", null);
+            return Back("No page found with that ID.");
         return Issue(page, "protected");
     }
 
@@ -68,7 +97,7 @@ public sealed class PagePasswordAdminController : Controller
     {
         if (_store.GetAll().ContainsKey(contentGuid) && _loader.TryGet<PageData>(contentGuid, out var page))
             return Issue(page, "rotated");
-        return Screen("That page is not protected.", null);
+        return Back("That page is not protected.");
     }
 
     /// <summary>Returns a stored password to an admin on request. Every reveal is audited.</summary>
@@ -86,10 +115,10 @@ public sealed class PagePasswordAdminController : Controller
     public IActionResult CmsAccess([FromForm] Guid contentGuid, [FromForm] bool skip)
     {
         if (!_store.SetSkipForCmsUsers(contentGuid, skip, Who))
-            return Screen("That page is not protected.", null);
+            return Back("That page is not protected.");
         _log.LogWarning("Page password: CMS users skip={Skip} for {ContentGuid} set by {User}", skip, contentGuid, Who);
-        return Screen(skip ? "Signed-in CMS users can now view that page without the password."
-                           : "Everyone, including CMS users, now needs the password for that page.", null);
+        return Back(skip ? "Signed-in CMS users can now view that page without the password."
+                           : "Everyone, including CMS users, now needs the password for that page.");
     }
 
     [HttpPost("remove"), ValidateAntiForgeryToken]
@@ -97,7 +126,7 @@ public sealed class PagePasswordAdminController : Controller
     {
         var removed = _store.Remove(contentGuid);
         if (removed) _log.LogWarning("Page password removed for {ContentGuid} by {User}", contentGuid, Who);
-        return Screen(removed ? "Protection removed. The page is now public." : "That page is not protected.", null);
+        return Back(removed ? "Protection removed. The page is now public." : "That page is not protected.");
     }
 
     private IActionResult Issue(PageData page, string action)
@@ -106,7 +135,7 @@ public sealed class PagePasswordAdminController : Controller
         _store.Set(page.ContentGuid, password, Who);
         // Audit the event, never the secret.
         _log.LogWarning("Page password {Action} for {ContentGuid} by {User}", action, page.ContentGuid, Who);
-        return Screen(null, new IssuedPassword(page.Name, password, _urls.GetUrl(page.ContentLink) ?? ""));
+        return Back(issuedFor: page.ContentGuid);
     }
 
     private IActionResult Screen(string? message, IssuedPassword? issued)
