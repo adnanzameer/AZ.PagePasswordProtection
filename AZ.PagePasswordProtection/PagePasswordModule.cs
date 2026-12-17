@@ -32,6 +32,7 @@ public static class PagePasswordServiceExtensions
         services.AddAntiforgery();
         services.AddOptions<PagePasswordOptions>();
         services.AddSingleton<CredentialStore>();
+        services.AddSingleton<GateTextStore>();
         services.AddSingleton<AttemptThrottle>();
         services.AddScoped<GateAccessService>();
         services.AddMvcCore().AddApplicationPart(typeof(PagePasswordModule).Assembly);

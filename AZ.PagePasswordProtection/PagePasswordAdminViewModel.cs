@@ -5,6 +5,7 @@ public sealed class PagePasswordAdminViewModel
     public string? Message { get; set; }
     public IssuedPassword? Issued { get; set; }
     public List<ProtectedPageRow> Rows { get; set; } = new();
+    public GateTexts Texts { get; set; } = GateTexts.Defaults;
 }
 
 /// <summary>A password that was just generated. Shown once, then only available through Show.</summary>

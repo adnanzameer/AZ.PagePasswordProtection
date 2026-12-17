@@ -17,10 +17,11 @@ public sealed class PagePasswordAdminController : Controller
     private readonly IUrlResolver _urls;
     private readonly GateAccessService _access;
     private readonly ILogger<PagePasswordAdminController> _log;
+    private readonly GateTextStore _texts;
 
     public PagePasswordAdminController(CredentialStore store, IContentLoader loader, IUrlResolver urls,
-        GateAccessService access, ILogger<PagePasswordAdminController> log)
-    { _store = store; _loader = loader; _urls = urls; _access = access; _log = log; }
+        GateAccessService access, ILogger<PagePasswordAdminController> log, GateTextStore texts)
+    { _store = store; _loader = loader; _urls = urls; _access = access; _log = log; _texts = texts; }
 
     private string Who => User.Identity?.Name ?? "unknown";
     // Every POST below redirects back here (Post/Redirect/Get), so refreshing the browser
@@ -33,7 +34,9 @@ public sealed class PagePasswordAdminController : Controller
         "That page is not protected.",
         "Signed-in CMS users can now view that page without the password.",
         "Everyone, including CMS users, now needs the password for that page.",
-        "Protection removed. The page is now public."
+        "Protection removed. The page is now public.",
+        "Unlock page text saved.",
+        "Unlock page text reset to the defaults."
     };
 
     [HttpGet("")]
@@ -121,6 +124,22 @@ public sealed class PagePasswordAdminController : Controller
                            : "Everyone, including CMS users, now needs the password for that page.");
     }
 
+    /// <summary>Saves the wording of the unlock page. Plain text; empty fields fall back to the defaults.</summary>
+    [HttpPost("texts"), ValidateAntiForgeryToken]
+    public IActionResult SaveTexts([FromForm] GateTexts? form, [FromForm] string? reset)
+    {
+        if (reset != null)
+        {
+            _texts.Reset();
+            _log.LogWarning("Page password unlock text reset by {User}", Who);
+            return Back("Unlock page text reset to the defaults.");
+        }
+        form ??= GateTexts.Defaults;
+        _texts.Save(form, Who);
+        _log.LogWarning("Page password unlock text changed by {User}", Who);
+        return Back("Unlock page text saved.");
+    }
+
     [HttpPost("remove"), ValidateAntiForgeryToken]
     public IActionResult Remove([FromForm] Guid contentGuid)
     {
@@ -143,7 +162,7 @@ public sealed class PagePasswordAdminController : Controller
 
     private IActionResult Screen(string? message, IssuedPassword? issued)
     {
-        var model = new PagePasswordAdminViewModel { Message = message, Issued = issued };
+        var model = new PagePasswordAdminViewModel { Message = message, Issued = issued, Texts = _texts.Get() };
         foreach (var c in _store.GetAll().Values.OrderBy(c => c.UpdatedUtc))
         {
             model.Rows.Add(new ProtectedPageRow

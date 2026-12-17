@@ -12,17 +12,18 @@ public sealed class PageUnlockController : Controller
     private readonly AttemptThrottle _throttle;
     private readonly IAntiforgery _antiforgery;
     private readonly ILogger<PageUnlockController> _log;
+    private readonly GateTextStore _texts;
 
     public PageUnlockController(GateAccessService access, AttemptThrottle throttle, IAntiforgery antiforgery,
-        ILogger<PageUnlockController> log)
-    { _access = access; _throttle = throttle; _antiforgery = antiforgery; _log = log; }
+        ILogger<PageUnlockController> log, GateTextStore texts)
+    { _access = access; _throttle = throttle; _antiforgery = antiforgery; _log = log; _texts = texts; }
 
     [HttpPost("unlock")]
     [ValidateAntiForgeryToken]
     public IActionResult Unlock([FromForm] string? password, [FromForm] string? ctx)
     {
         if (!_access.TryReadFormContext(ctx, out var rootGuid, out var returnPath))
-            return Prompt(null, "This page has expired. Please try again.", StatusCodes.Status400BadRequest, returnPath);
+            return Prompt(null, _texts.Get().Expired, StatusCodes.Status400BadRequest, returnPath);
 
         var cred = _access.Get(rootGuid);
         if (cred == null) return LocalRedirect(returnPath); // protection was removed meanwhile
@@ -32,7 +33,7 @@ public sealed class PageUnlockController : Controller
         {
             Response.Headers["Retry-After"] = ((int)Math.Ceiling(retryAfter.TotalSeconds)).ToString();
             _log.LogWarning("Page password throttled for {ContentGuid} from {Ip}", rootGuid, ip);
-            return Prompt(rootGuid, "Too many attempts. Please wait a few minutes and try again.",
+            return Prompt(rootGuid, _texts.Get().TooManyAttempts,
                 StatusCodes.Status429TooManyRequests, returnPath);
         }
 
@@ -40,7 +41,7 @@ public sealed class PageUnlockController : Controller
         {
             _throttle.RecordFailure(rootGuid, ip);
             _log.LogWarning("Page password: wrong password for {ContentGuid} from {Ip}", rootGuid, ip); // never log the attempt
-            return Prompt(rootGuid, "That password is not correct.", StatusCodes.Status401Unauthorized, returnPath);
+            return Prompt(rootGuid, _texts.Get().WrongPassword, StatusCodes.Status401Unauthorized, returnPath);
         }
 
         _throttle.Reset(rootGuid, ip);
@@ -58,7 +59,7 @@ public sealed class PageUnlockController : Controller
         {
             StatusCode = status,
             ContentType = "text/html; charset=utf-8",
-            Content = GatePage.Render(ctx, tokens.FormFieldName, tokens.RequestToken ?? "", error)
+            Content = GatePage.Render(_texts.Get(), ctx, tokens.FormFieldName, tokens.RequestToken ?? "", error)
         };
     }
 }

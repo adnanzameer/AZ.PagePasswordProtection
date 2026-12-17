@@ -19,10 +19,11 @@ public sealed class PagePasswordFilter : IAsyncActionFilter, IOrderedFilter
     private readonly GateAccessService _access;
     private readonly IAntiforgery _antiforgery;
     private readonly ILogger<PagePasswordFilter> _log;
+    private readonly GateTextStore _texts;
 
     public PagePasswordFilter(IContentRouteHelper route, GateAccessService access, IAntiforgery antiforgery,
-        ILogger<PagePasswordFilter> log)
-    { _route = route; _access = access; _antiforgery = antiforgery; _log = log; }
+        ILogger<PagePasswordFilter> log, GateTextStore texts)
+    { _route = route; _access = access; _antiforgery = antiforgery; _log = log; _texts = texts; }
 
     public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
     {
@@ -48,7 +49,7 @@ public sealed class PagePasswordFilter : IAsyncActionFilter, IOrderedFilter
         {
             StatusCode = StatusCodes.Status401Unauthorized, // keeps crawlers and caches from treating it as content
             ContentType = "text/html; charset=utf-8",
-            Content = GatePage.Render(ctx, tokens.FormFieldName, tokens.RequestToken ?? "", null)
+            Content = GatePage.Render(_texts.Get(), ctx, tokens.FormFieldName, tokens.RequestToken ?? "", null)
         };
         _log.LogDebug("Page password shown for {ContentGuid}", cred.ContentGuid);
     }

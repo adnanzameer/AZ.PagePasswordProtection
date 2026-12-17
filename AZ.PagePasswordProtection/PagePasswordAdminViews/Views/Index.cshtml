@@ -77,13 +77,19 @@
         .epi-pagePasswords .pw-id { color: var(--pw-muted); font-size: .75rem; margin-left: .35rem; }
         .epi-pagePasswords .pw-load { color: var(--pw-muted); padding: .5rem .75rem; }
 
+        /* Unlock page text form. */
+        .epi-pagePasswords .pw-form { display: grid; gap: .9rem; max-width: 640px; margin-bottom: 3rem; }
+        .epi-pagePasswords .pw-field { display: grid; gap: .3rem; font-size: .875rem; color: var(--pw-text, #080736); }
+        .epi-pagePasswords .pw-input { font: inherit; padding: .55rem .7rem; border: 1px solid #c4c4d1; border-radius: 4px; width: 100%; box-sizing: border-box; background: #fff; }
+        .epi-pagePasswords .pw-input:focus { outline: 2px solid var(--pw-primary, #0037ff); outline-offset: 0; border-color: transparent; }
+        .epi-pagePasswords .pw-actions { display: flex; gap: .75rem; }
         /* Table checkbox. */
         .epi-pagePasswords input.skip { width: 18px; height: 18px; accent-color: var(--pw-primary); cursor: pointer; }
     </style>
 </head>
 <body class="epi-pagePasswords">
     <platform-navigation />
-    <div style="height: calc(100vh - 40px); padding-top: 56px;">
+    <div style="height: 100vh; box-sizing: border-box; padding-top: 56px; overflow-y: auto;">
         <div class="epi-uif-grid mdc-layout-grid mdc-layout-grid--align-left">
             <div class="mdc-layout-grid__inner">
                 <div class="epi-uif-grid-cell mdc-layout-grid__cell mdc-layout-grid__cell--span-12">
@@ -169,6 +175,24 @@
                                                 </tbody>
                                             </table>
                                         }
+
+                        <h2 class="axiom-typography--header2" style="margin-top:2rem">Unlock page text</h2>
+                        <p class="epi-uif-typography mdc-typography--body2">The wording visitors see on the password page. Plain text only. Leave a field empty to use its default.</p>
+                        <form method="post" action="/page-passwords/texts" class="pw-form" autocomplete="off">
+                            @Html.AntiForgeryToken()
+                            <label class="pw-field"><span>Browser tab title</span><input class="pw-input" name="Title" maxlength="@GateTexts.MaxLength" value="@Model.Texts.Title" placeholder="@GateTexts.Defaults.Title" /></label>
+                            <label class="pw-field"><span>Heading</span><input class="pw-input" name="Heading" maxlength="@GateTexts.MaxLength" value="@Model.Texts.Heading" placeholder="@GateTexts.Defaults.Heading" /></label>
+                            <label class="pw-field"><span>Intro text (optional, shown under the heading)</span><textarea class="pw-input" name="Intro" rows="3" maxlength="@GateTexts.MaxIntroLength">@Model.Texts.Intro</textarea></label>
+                            <label class="pw-field"><span>Password field label</span><input class="pw-input" name="PasswordLabel" maxlength="@GateTexts.MaxLength" value="@Model.Texts.PasswordLabel" placeholder="@GateTexts.Defaults.PasswordLabel" /></label>
+                            <label class="pw-field"><span>Button text</span><input class="pw-input" name="ButtonLabel" maxlength="@GateTexts.MaxLength" value="@Model.Texts.ButtonLabel" placeholder="@GateTexts.Defaults.ButtonLabel" /></label>
+                            <label class="pw-field"><span>Message: wrong password</span><input class="pw-input" name="WrongPassword" maxlength="@GateTexts.MaxLength" value="@Model.Texts.WrongPassword" placeholder="@GateTexts.Defaults.WrongPassword" /></label>
+                            <label class="pw-field"><span>Message: too many attempts</span><input class="pw-input" name="TooManyAttempts" maxlength="@GateTexts.MaxLength" value="@Model.Texts.TooManyAttempts" placeholder="@GateTexts.Defaults.TooManyAttempts" /></label>
+                            <label class="pw-field"><span>Message: form expired</span><input class="pw-input" name="Expired" maxlength="@GateTexts.MaxLength" value="@Model.Texts.Expired" placeholder="@GateTexts.Defaults.Expired" /></label>
+                            <div class="pw-actions">
+                                <button type="submit" class="mdc-button mdc-button--unelevated epi-uif-text-button"><div class="mdc-button__ripple"></div><span class="mdc-button__label">Save text</span></button>
+                                <button type="submit" name="reset" value="1" class="mdc-button mdc-button--outlined epi-uif-text-button"><div class="mdc-button__ripple"></div><span class="mdc-button__label">Reset to defaults</span></button>
+                            </div>
+                        </form>
 
                     </div>
                 </div>
