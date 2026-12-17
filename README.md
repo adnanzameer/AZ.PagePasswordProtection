@@ -10,7 +10,7 @@ There are no user accounts and no login experience: it is a password field only.
 
 **How it works**
 
-- Every protected page gets its own auto-generated password. Editors can copy it, give a page their own password, or rotate it at any time.
+- Every protected page gets its own auto-generated password. Editors can copy it or rotate it at any time. Passwords are always generated, never typed in by hand.
 - A password on a page also protects its child pages. A child page with its own password overrides the parent's.
 - Visitors who enter the right password are unlocked for a limited time (8 hours by default). Rotating the password signs everyone out.
 - Protected content is never cached by shared caches or indexed by search engines.
@@ -51,7 +51,7 @@ The **Protected pages** table lists every protected page. The page name links to
 |---|---|
 | **Show / Copy** | Reveals the stored password (hidden again after 60 seconds). Every reveal is written to the log with the admin's name. |
 | **New password** | Generates a new password and signs out everyone currently unlocked. |
-| **Give own password** | Sets a password of your choosing instead of a generated one. |
+| **Give own password** | Shown on a child page that inherits its parent's protection. Creates a separate generated password for that child. |
 | **CMS users skip password** | Signed-in CMS users can view that page on the live site without the password. Off by default. |
 | **Remove** | Removes protection. The page becomes public again. |
 

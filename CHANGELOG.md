@@ -4,7 +4,7 @@
 - First release for .NET 10 and Optimizely CMS 13.
 - Per-page, auto-generated passwords, inherited by child pages. A child page can have its own password.
 - Admin screen under **Admin -> Page Passwords**, built with the CMS's native look: page tree picker, Protected pages table, one-time password card.
-- **Show / Copy** for stored passwords (encrypted at rest, every reveal logged), **New password**, **Give own password** and **Remove**.
+- **Show / Copy** for stored passwords (encrypted at rest, every reveal logged), **New password**, **Give own password** (a separate generated password for a child page) and **Remove**.
 - **CMS users skip password** option per page.
 - Page names in the Protected pages table link to the CMS edit view.
 - Editable unlock page wording (heading, intro, labels, button and messages) from the admin screen.
