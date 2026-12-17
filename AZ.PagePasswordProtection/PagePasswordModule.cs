@@ -5,7 +5,6 @@ using EPiServer.Shell.Navigation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Razor;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
 namespace AZ.PagePasswordProtection;
@@ -58,7 +57,7 @@ public sealed class PagePasswordMenuProvider : IMenuProvider
 {
     public IEnumerable<MenuItem> GetMenuItems() => new MenuItem[]
     {
-        new UrlMenuItem("Page passwords", MenuPaths.Global + "/cms/admin/pagepasswords", "/page-passwords")
+        new UrlMenuItem("Page Passwords", MenuPaths.Global + "/cms/admin/pagepasswords", "/page-passwords")
         {
             SortIndex = 100,
             AuthorizationPolicy = Constants.PolicyName

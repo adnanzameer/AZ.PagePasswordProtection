@@ -14,7 +14,7 @@
 <html lang="en">
 <head>
     <meta charset="utf-8" />
-    <title>Page passwords</title>
+    <title>Page Passwords</title>
 
     <!-- Admin CSS -->
     <link href="@adminModuleCss" type="text/css" rel="stylesheet" />
@@ -26,93 +26,54 @@
     @ClientResources.RenderResources("ShellCoreLightTheme")
 
     <style>
-        .epi-pagePasswords b, .epi-pagePasswords strong {
-            font-weight: 700 !important;
+        /* Built from the CMS's own Material components and palette (primary #0037ff, error #f33030, text #080736). */
+        .epi-pagePasswords {
+            --pw-text: #080736;
+            --pw-muted: #5b5e7d;
+            --pw-line: #e2e4f0;
+            --pw-primary: #0037ff;
+            --pw-error: #f33030;
         }
 
-        .epi-pagePasswords .pw-issued {
-            font: 700 1.4rem ui-monospace, Consolas, monospace;
-            background: #fff8d6;
-            border: 1px solid #d9c24a;
-            padding: .8rem 1rem;
-            margin: .75rem 0;
-            display: inline-block;
-            border-radius: 4px;
-        }
+        .epi-pagePasswords [hidden] { display: none !important; }
+        .epi-pagePasswords b, .epi-pagePasswords strong { font-weight: 700 !important; }
+        .epi-pagePasswords code { font-family: ui-monospace, Consolas, monospace; }
+        .epi-pagePasswords .pw-hint { color: var(--pw-muted); }
 
-        .epi-pagePasswords .pw-message {
-            background: #eef3ff;
-            border-left: 4px solid #0037ff;
-            padding: .6rem .9rem;
-            margin: .5rem 0 1rem;
-        }
+        /* Buttons: native mdc-button, in a compact size for rows. */
+        .epi-pagePasswords .mdc-button.pw-sm { height: 32px; min-width: 0; padding: 0 12px; font-size: .8125rem; margin-right: .35rem; }
+        .epi-pagePasswords .mdc-button--outlined.pw-sm { padding: 0 11px; }
+        .epi-pagePasswords .mdc-button.pw-danger { --mdc-theme-primary: var(--pw-error); color: var(--pw-error); }
+        .epi-pagePasswords .mdc-button--outlined.pw-danger { border-color: var(--pw-error); }
 
-        .epi-pagePasswords .pw-tree ul {
-            list-style: none;
-            margin: 0;
-            padding-left: 1.5rem;
-        }
+        /* Status chips: native mdc-chip. */
+        .epi-pagePasswords .mdc-chip.pw-chip { height: 24px; font-size: .75rem; cursor: default; margin: 0; }
+        .epi-pagePasswords .pw-chip--own { background: rgba(0, 55, 255, .1); color: var(--pw-primary); }
+        .epi-pagePasswords .pw-chip--inh { background: #eceef6; color: var(--pw-muted); }
 
-        .epi-pagePasswords .pw-tree > ul {
-            padding-left: 0;
-        }
+        /* Message and one-time password card. */
+        .epi-pagePasswords .pw-message { background: rgba(0, 55, 255, .06); border-left: 4px solid var(--pw-primary); padding: .65rem 1rem; margin: .5rem 0 1rem; border-radius: 0 4px 4px 0; }
+        .epi-pagePasswords .pw-card { border: 1px solid var(--pw-line); border-radius: 8px; padding: 1rem 1.25rem; margin: .5rem 0 1.5rem; background: #fff; }
+        .epi-pagePasswords .pw-issued { font: 600 1.5rem ui-monospace, Consolas, monospace; letter-spacing: .06em; color: var(--pw-text); background: #f6f7fc; border: 1px dashed #b9bedc; border-radius: 6px; padding: .7rem 1rem; display: inline-block; margin: .5rem 0; user-select: all; }
 
-        .epi-pagePasswords .pw-row {
-            display: flex;
-            align-items: center;
-            gap: .5rem;
-            padding: .25rem .4rem;
-            border-radius: 4px;
-        }
+        /* Page tree. */
+        .epi-pagePasswords .pw-tree { border: 1px solid var(--pw-line); border-radius: 8px; padding: .5rem; background: #fff; max-width: 900px; }
+        .epi-pagePasswords .pw-tree ul { list-style: none; margin: 0; padding: 0; }
+        .epi-pagePasswords .pw-tree ul ul { margin-left: 1.1rem; padding-left: .4rem; border-left: 1px solid var(--pw-line); }
+        .epi-pagePasswords .pw-row { display: flex; align-items: center; gap: .35rem; min-height: 40px; padding: 0 .5rem 0 .25rem; border-radius: 6px; }
+        .epi-pagePasswords .pw-row:hover { background: rgba(0, 55, 255, .05); }
+        .epi-pagePasswords .pw-tg { width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; color: var(--pw-muted); display: inline-flex; align-items: center; justify-content: center; flex: none; }
+        .epi-pagePasswords .pw-tg:hover:not(:disabled) { background: rgba(0, 55, 255, .1); color: var(--pw-primary); }
+        .epi-pagePasswords .pw-tg:disabled { visibility: hidden; }
+        .epi-pagePasswords .pw-tg svg { transition: transform .15s ease; fill: currentColor; }
+        .epi-pagePasswords .pw-tg.open svg { transform: rotate(90deg); }
+        .epi-pagePasswords .pw-ico { flex: none; fill: var(--pw-muted); }
+        .epi-pagePasswords .pw-nm { flex: 1; color: var(--pw-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .epi-pagePasswords .pw-id { color: var(--pw-muted); font-size: .75rem; margin-left: .35rem; }
+        .epi-pagePasswords .pw-load { color: var(--pw-muted); padding: .5rem .75rem; }
 
-            .epi-pagePasswords .pw-row:hover {
-                background: #f2f4ff;
-            }
-
-        .epi-pagePasswords .pw-tg {
-            width: 1.6rem;
-            border: 0;
-            background: none;
-            cursor: pointer;
-            font-size: 1rem;
-        }
-
-            .epi-pagePasswords .pw-tg:disabled {
-                visibility: hidden;
-            }
-
-        .epi-pagePasswords .pw-nm {
-            flex: 1;
-        }
-
-        .epi-pagePasswords .pw-badge {
-            font-size: .75rem;
-            padding: .1rem .55rem;
-            border-radius: 9px;
-        }
-
-        .epi-pagePasswords .pw-own {
-            background: #d7f5dd;
-            color: #145a23;
-        }
-
-        .epi-pagePasswords .pw-inh {
-            background: #eee;
-            color: #555;
-        }
-
-        .epi-pagePasswords .pw-hint {
-            color: #777;
-        }
-
-        .epi-pagePasswords .pw-btn {
-            margin-right: .3rem;
-            cursor: pointer;
-        }
-
-        .epi-pagePasswords code {
-            font-family: ui-monospace, Consolas, monospace;
-        }
+        /* Table checkbox. */
+        .epi-pagePasswords input.skip { width: 18px; height: 18px; accent-color: var(--pw-primary); cursor: pointer; }
     </style>
 </head>
 <body class="epi-pagePasswords">
@@ -126,7 +87,7 @@
                             <div class="axiom-grid">
                                 <div class="axiom-grid__cell axiom-grid__cell--span-4-small axiom-grid__cell--span-8-medium axiom-grid__cell--span-12-large">
                                     <div class="epi-main-header">
-                                        <h1 class="axiom-typography--header1">Page passwords</h1>
+                                        <h1 class="axiom-typography--header1">Page Passwords</h1>
                                     </div>
                                 </div>
                                 <div class="axiom-grid__cell axiom-grid__cell--span-4-small axiom-grid__cell--span-8-medium axiom-grid__cell--span-12-large">
@@ -154,21 +115,23 @@
 
                                         @if (Model.Issued is { } issued)
                                         {
-                                            <h2 class="epi-uif-typography mdc-typography--headline2">Password for @issued.PageName</h2>
-                                            <p class="epi-uif-typography mdc-typography--body2">
-                                                <strong>Copy this now.</strong> You can look it up again later under Protected pages. Generating a new one signs out everyone currently viewing the page.
-                                            </p>
-                                            <div class="pw-issued">@issued.Password</div>
-                                            <p class="epi-uif-typography mdc-typography--body2">Page address: <code>@issued.PageUrl</code> (add the public site's domain in front)</p>
+                                            <div class="pw-card">
+                                                <h2 class="epi-uif-typography mdc-typography--headline2">Password for @issued.PageName</h2>
+                                                <p class="epi-uif-typography mdc-typography--body2">
+                                                    <strong>Copy this now.</strong> You can look it up again later under Protected pages. Generating a new one signs out everyone currently viewing the page.
+                                                </p>
+                                                <div class="pw-issued">@issued.Password</div>
+                                                <p class="epi-uif-typography mdc-typography--body2">Page address: <code>@issued.PageUrl</code> (add the public site's domain in front)</p>
+                                            </div>
                                         }
 
-                                        <h2 class="epi-uif-typography mdc-typography--headline2">Choose a page to protect</h2>
+                                        <h2 class="axiom-typography--header2">Choose a page to protect</h2>
                                         <p class="epi-uif-typography mdc-typography--body2">Expand the tree and click <strong>Protect</strong> next to a page.</p>
-                                        <div id="tree" class="pw-tree epi-uif-typography mdc-typography--body2">Loading pages...</div>
+                                        <div id="tree" class="pw-tree epi-uif-typography mdc-typography--body2"><div class="pw-load">Loading pages...</div></div>
 
                                         <form id="act" method="post">@Html.AntiForgeryToken()</form>
 
-                                        <h2 class="epi-uif-typography mdc-typography--headline2" style="margin-top:2rem">Protected pages</h2>
+                                        <h2 class="axiom-typography--header2" style="margin-top:2rem">Protected pages</h2>
                                         @if (Model.Rows.Count == 0)
                                         {
                                             <p class="epi-uif-typography mdc-typography--body2 pw-hint">No pages are protected yet.</p>
@@ -195,7 +158,7 @@
                                                                 {
                                                                     <span class="pwv" data-guid="@row.ContentGuid">
                                                                         <code class="pwt">&#8226;&#8226;&#8226;&#8226;-&#8226;&#8226;&#8226;&#8226;-&#8226;&#8226;&#8226;&#8226;</code>
-                                                                        <button type="button" class="pw-btn show">Show</button><button type="button" class="pw-btn copy" hidden>Copy</button>
+                                                                        <button type="button" class="mdc-button epi-uif-text-button pw-sm show"><div class="mdc-button__ripple"></div><span class="mdc-button__label">Show</span></button><button type="button" class="mdc-button epi-uif-text-button pw-sm copy" hidden><div class="mdc-button__ripple"></div><span class="mdc-button__label">Copy</span></button>
                                                                     </span>
                                                                 }
                                                                 else
@@ -205,9 +168,9 @@
                                                             </td>
                                                             <td><input type="checkbox" class="skip" data-guid="@row.ContentGuid" aria-label="CMS users skip password" @(row.SkipForCmsUsers ? "checked" : "") /></td>
                                                             <td>@row.UpdatedUtc.ToString("yyyy-MM-dd HH:mm") UTC by @row.UpdatedBy</td>
-                                                            <td>
-                                                                <button type="button" class="pw-btn rot" data-guid="@row.ContentGuid">New password</button>
-                                                                <button type="button" class="pw-btn rem" data-guid="@row.ContentGuid">Remove</button>
+                                                            <td style="white-space:nowrap">
+                                                                <button type="button" class="mdc-button mdc-button--outlined epi-uif-text-button pw-sm rot" data-guid="@row.ContentGuid"><div class="mdc-button__ripple"></div><span class="mdc-button__label">New password</span></button>
+                                                                <button type="button" class="mdc-button mdc-button--outlined epi-uif-text-button pw-sm pw-danger rem" data-guid="@row.ContentGuid"><div class="mdc-button__ripple"></div><span class="mdc-button__label">Remove</span></button>
                                                             </td>
                                                         </tr>
                                                     }
@@ -229,6 +192,32 @@
         (function() {
             // Page names come from the server as JSON and are only ever inserted with textContent, never as HTML.
             var tree = document.getElementById('tree'), form = document.getElementById('act');
+            var CHEVRON = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>';
+            var PAGE_ICON = '<svg class="pw-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16c0 1.1.9 2 2 2h12a2 2 0 0 0 2-2V8zm-1 7V3.5L18.5 9z"/></svg>';
+
+            function setLabel(button, text) { button.querySelector('.mdc-button__label').textContent = text; }
+
+            // Same markup the CMS uses for its own buttons: mdc-button + epi-uif-text-button.
+            // kind: 'primary' (filled), 'outlined', 'danger' (outlined, red).
+            function mdButton(text, kind, onclick) {
+                var b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'mdc-button epi-uif-text-button pw-sm' +
+                    (kind === 'primary' ? ' mdc-button--unelevated' : ' mdc-button--outlined') +
+                    (kind === 'danger' ? ' pw-danger' : '');
+                var ripple = document.createElement('div'); ripple.className = 'mdc-button__ripple';
+                var label = document.createElement('span'); label.className = 'mdc-button__label'; label.textContent = text;
+                b.appendChild(ripple); b.appendChild(label);
+                b.onclick = onclick;
+                return b;
+            }
+
+            function chip(text, cls) {
+                var c = document.createElement('span'); c.className = 'mdc-chip pw-chip ' + cls;
+                var t = document.createElement('span'); t.className = 'mdc-chip__text'; t.textContent = text;
+                c.appendChild(t); return c;
+            }
+
             function post(url, fields) {
                 form.querySelectorAll('input.dyn').forEach(function(x) { x.remove(); });
                 Object.keys(fields).forEach(function(k) {
@@ -237,50 +226,57 @@
                 });
                 form.action = url; form.submit();
             }
-            function btn(text, fn, cls) {
-                var b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.onclick = fn;
-                b.className = cls || 'pw-btn'; return b;
-            }
+
             function node(n) {
                 var li = document.createElement('li'), row = document.createElement('div'); row.className = 'pw-row';
                 var kids = document.createElement('ul'), loaded = false;
-                var tg = btn('▸', function() {
-                    if (kids.style.display !== 'none') { kids.style.display = 'none'; tg.textContent = '▸'; return; }
-                    kids.style.display = ''; tg.textContent = '▾';
-                    if (!loaded) { loaded = true; load(n.id, kids); }
-                }, 'pw-tg');
-                tg.disabled = !n.hasChildren; kids.style.display = 'none';
-                var nm = document.createElement('span'); nm.className = 'pw-nm'; nm.textContent = n.name + '  (ID ' + n.id + ')';
-                row.appendChild(tg); row.appendChild(nm);
+                kids.style.display = 'none';
+
+                var tg = document.createElement('button');
+                tg.type = 'button'; tg.className = 'pw-tg'; tg.innerHTML = CHEVRON; tg.disabled = !n.hasChildren;
+                tg.setAttribute('aria-label', 'Expand ' + n.name); tg.setAttribute('aria-expanded', 'false');
+                tg.onclick = function() {
+                    var open = kids.style.display === 'none';
+                    kids.style.display = open ? '' : 'none';
+                    tg.classList.toggle('open', open); tg.setAttribute('aria-expanded', String(open));
+                    if (open && !loaded) { loaded = true; load(n.id, kids); }
+                };
+                row.appendChild(tg);
+
+                var ico = document.createElement('span'); ico.innerHTML = PAGE_ICON; row.appendChild(ico.firstChild);
+
+                var nm = document.createElement('span'); nm.className = 'pw-nm'; nm.textContent = n.name;
+                var id = document.createElement('span'); id.className = 'pw-id'; id.textContent = 'ID ' + n.id;
+                nm.appendChild(id); row.appendChild(nm);
+
                 if (n.own) {
-                    var b = document.createElement('span'); b.className = 'pw-badge pw-own'; b.textContent = 'Protected'; row.appendChild(b);
-                    row.appendChild(btn('New password', function() { post('/page-passwords/rotate', { contentGuid: n.guid }); }));
-                    row.appendChild(btn('Remove', function() {
+                    row.appendChild(chip('Protected', 'pw-chip--own'));
+                    row.appendChild(mdButton('New password', 'outlined', function() { post('/page-passwords/rotate', { contentGuid: n.guid }); }));
+                    row.appendChild(mdButton('Remove', 'danger', function() {
                         if (confirm('Make this page public?')) post('/page-passwords/remove', { contentGuid: n.guid });
                     }));
                 } else {
-                    if (n.inheritedFrom) {
-                        var h = document.createElement('span'); h.className = 'pw-badge pw-inh';
-                        h.textContent = 'Inherits from ' + n.inheritedFrom; row.appendChild(h);
-                    }
-                    row.appendChild(btn(n.inheritedFrom ? 'Give own password' : 'Protect', function() {
-                        post('/page-passwords/protect', { pageId: String(n.id) });
-                    }));
+                    if (n.inheritedFrom) row.appendChild(chip('Inherits from ' + n.inheritedFrom, 'pw-chip--inh'));
+                    row.appendChild(mdButton(n.inheritedFrom ? 'Give own password' : 'Protect',
+                        n.inheritedFrom ? 'outlined' : 'primary',
+                        function() { post('/page-passwords/protect', { pageId: String(n.id) }); }));
                 }
                 li.appendChild(row); li.appendChild(kids); return li;
             }
+
             function load(parent, ul) {
-                ul.textContent = 'Loading...';
+                ul.textContent = '';
+                var wait = document.createElement('li'); wait.className = 'pw-load'; wait.textContent = 'Loading...'; ul.appendChild(wait);
                 fetch('/page-passwords/children?parent=' + parent, { credentials: 'same-origin' })
                     .then(function(r) { if (!r.ok) throw new Error(r.status); return r.json(); })
                     .then(function(items) {
                         ul.textContent = '';
                         if (!items.length) {
-                            var e = document.createElement('li'); e.className = 'pw-hint'; e.textContent = 'No child pages'; ul.appendChild(e);
+                            var e = document.createElement('li'); e.className = 'pw-load'; e.textContent = 'No child pages'; ul.appendChild(e);
                         }
                         items.forEach(function(n) { ul.appendChild(node(n)); });
                     })
-                    .catch(function() { ul.textContent = 'Could not load pages.'; });
+                    .catch(function() { ul.textContent = ''; var e = document.createElement('li'); e.className = 'pw-load'; e.textContent = 'Could not load pages.'; ul.appendChild(e); });
             }
             var root = document.createElement('ul'); tree.textContent = ''; tree.appendChild(root); load(0, root);
 
@@ -297,19 +293,19 @@
             document.querySelectorAll('span.pwv').forEach(function(cell) {
                 var show = cell.querySelector('.show'), copy = cell.querySelector('.copy'), txt = cell.querySelector('.pwt');
                 var masked = txt.textContent, shown = false;
-                function hide() { txt.textContent = masked; show.textContent = 'Show'; copy.hidden = true; shown = false; }
+                function hide() { txt.textContent = masked; setLabel(show, 'Show'); copy.hidden = true; shown = false; }
                 show.onclick = function() {
                     if (shown) { hide(); return; }
                     form.querySelectorAll('input.dyn').forEach(function(x) { x.remove(); });
                     var fd = new FormData(form); fd.append('contentGuid', cell.dataset.guid);
                     fetch('/page-passwords/reveal', { method: 'POST', body: fd, credentials: 'same-origin' })
                         .then(function(r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-                        .then(function(j) { txt.textContent = j.password; show.textContent = 'Hide'; copy.hidden = false; shown = true; setTimeout(hide, 60000); })
+                        .then(function(j) { txt.textContent = j.password; setLabel(show, 'Hide'); copy.hidden = false; shown = true; setTimeout(hide, 60000); })
                         .catch(function() { txt.textContent = 'Not available'; });
                 };
                 copy.onclick = function() {
-                    navigator.clipboard.writeText(txt.textContent); copy.textContent = 'Copied';
-                    setTimeout(function() { copy.textContent = 'Copy'; }, 1500);
+                    navigator.clipboard.writeText(txt.textContent); setLabel(copy, 'Copied');
+                    setTimeout(function() { setLabel(copy, 'Copy'); }, 1500);
                 };
             });
         })();
