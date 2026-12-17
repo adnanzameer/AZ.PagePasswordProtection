@@ -9,4 +9,5 @@
 - Page names in the Protected pages table link to the CMS edit view.
 - Editable unlock page wording (heading, intro, labels, button and messages) from the admin screen.
 - Actions redirect back to the admin screen, so refreshing the browser never re-submits an action or generates a new password.
+- Works with and without Opti ID: the admin screen policy and the CMS-user bypass accept the Opti ID sign-in when it is present.
 - PBKDF2 password hashing, signed time-limited unlock cookie, anti-forgery protection, per-visitor attempt throttling, non-cacheable and non-indexable protected responses.

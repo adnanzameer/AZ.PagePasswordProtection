@@ -76,8 +76,27 @@ services.AddPagePasswordProtection(o =>
     o.BlockDuration = TimeSpan.FromMinutes(15); // how long the soft block lasts
     o.ManagerRoles = new[] { "CmsAdmins", "WebAdmins", "Administrators" };
     o.EditorBypassRoles = new[] { "CmsEditors", "CmsAdmins", "WebAdmins", "Administrators" };
+    o.AuthenticationSchemes = new[] { "your-scheme-name" }; // only if Opti ID is not detected automatically
 });
 ```
+
+## Opti ID and sign-in without Opti ID
+
+The add-on works on sites that use Opti ID and on sites that do not. It has no dependency on an Opti ID package.
+
+Some sites keep their own sign-in as the default and use Opti ID only for the CMS back office. Outside the CMS shell (for example `/page-passwords`, or a preview on the live site) the request is then authenticated with the default scheme, so a user signed in with Opti ID looks anonymous. The add-on handles this itself, so you do **not** need a middleware or path workaround in `Startup`:
+
+- **Admin screen:** access is granted if the user is in `ManagerRoles` under the site's default sign-in, or under Opti ID.
+- **CMS users skip the password:** the signed-in user is recognised with either sign-in method.
+- **Opti ID not configured:** if Opti ID is registered but not configured (for example on a developer machine) the add-on catches the error, logs one warning and stops trying that scheme. It never breaks the site.
+- **Roles:** Opti ID maps to the CMS virtual roles, so the default `CmsAdmins` (managers) and `CmsEditors` (skip password) apply. Change `ManagerRoles` and `EditorBypassRoles` if you use other role names.
+- **Scheme name:** Opti ID's scheme is detected automatically. If yours isn't found, name it yourself:
+
+```csharp
+services.AddPagePasswordProtection(o => o.AuthenticationSchemes = new[] { "your-scheme-name" });
+```
+
+Visitors on the public site never sign in, so the password prompt behaves the same either way.
 
 ## Security
 

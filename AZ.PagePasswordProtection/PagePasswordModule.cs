@@ -38,10 +38,13 @@ public static class PagePasswordServiceExtensions
         services.AddMvcCore().AddApplicationPart(typeof(PagePasswordModule).Assembly);
         services.Configure<MvcOptions>(o => o.Filters.Add<PagePasswordFilter>());
 
-        // The admin screen is guarded by a named policy whose roles come from the options, so a site can change them.
+        // The admin screen is guarded by a named policy. Its handler accepts the site's sign-in and Opti ID, so the screen
+        // works whether or not Opti ID is the default scheme outside the CMS shell.
         services.AddAuthorization();
-        services.AddOptions<AuthorizationOptions>().Configure<IOptions<PagePasswordOptions>>((auth, o) =>
-            auth.AddPolicy(Constants.PolicyName, p => p.RequireRole(o.Value.ManagerRoles)));
+        services.AddHttpContextAccessor();
+        services.AddSingleton<IAuthorizationHandler, ManagerHandler>();
+        services.AddOptions<AuthorizationOptions>().Configure(auth =>
+            auth.AddPolicy(Constants.PolicyName, p => p.AddRequirements(new ManagerRequirement())));
 
         services.Configure<RazorViewEngineOptions>(o =>
         {

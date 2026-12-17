@@ -12,6 +12,12 @@ public class PagePasswordOptions
     /// <summary>Soft block applied once the limit is hit. It self-expires, so there is no permanent lockout.</summary>
     public TimeSpan BlockDuration { get; set; } = TimeSpan.FromMinutes(15);
 
+    /// <summary>
+    /// Extra authentication scheme names to try for the admin screen and for recognising signed-in CMS users on the
+    /// public site. Usually not needed: when Opti ID is present its scheme is detected automatically.
+    /// </summary>
+    public string[] AuthenticationSchemes { get; set; } = Array.Empty<string>();
+
     /// <summary>Roles allowed to create, rotate and remove page passwords.</summary>
     public string[] ManagerRoles { get; set; } = { "CmsAdmins", "WebAdmins", "Administrators" };
 

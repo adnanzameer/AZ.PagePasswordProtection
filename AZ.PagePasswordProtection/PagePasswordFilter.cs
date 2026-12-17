@@ -32,7 +32,7 @@ public sealed class PagePasswordFilter : IAsyncActionFilter, IOrderedFilter
         if (cred == null) { await next(); return; }
 
         var http = context.HttpContext;
-        if (_access.IsEditorBypass(http, cred) || _access.HasValidUnlock(http, cred))
+        if (await _access.IsEditorBypassAsync(http, cred) || _access.HasValidUnlock(http, cred))
         {
             // Protected content must never sit in a shared cache or a search index.
             http.Response.Headers["Cache-Control"] = "private, no-store";

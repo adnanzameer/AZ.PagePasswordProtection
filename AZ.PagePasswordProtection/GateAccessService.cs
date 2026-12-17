@@ -3,6 +3,7 @@ using EPiServer.Core;
 using EPiServer.Web;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
 namespace AZ.PagePasswordProtection;
@@ -14,14 +15,15 @@ public sealed class GateAccessService
     private readonly CredentialStore _store;
     private readonly IContentLoader _loader;
     private readonly IContextModeResolver _mode;
+    private readonly ILogger<GateAccessService> _log;
     private readonly PagePasswordOptions _o;
     private readonly ITimeLimitedDataProtector _cookieProtector;
     private readonly ITimeLimitedDataProtector _ctxProtector;
 
     public GateAccessService(CredentialStore store, IContentLoader loader, IContextModeResolver mode,
-        IDataProtectionProvider dp, IOptions<PagePasswordOptions> o)
+        IDataProtectionProvider dp, IOptions<PagePasswordOptions> o, ILogger<GateAccessService> log)
     {
-        _store = store; _loader = loader; _mode = mode; _o = o.Value;
+        _store = store; _loader = loader; _mode = mode; _o = o.Value; _log = log;
         // Separate purposes so a form token can never be replayed as a cookie, or vice versa.
         _cookieProtector = dp.CreateProtector("AZ.PagePasswordProtection.Unlock.v1").ToTimeLimitedDataProtector();
         _ctxProtector = dp.CreateProtector("AZ.PagePasswordProtection.Form.v1").ToTimeLimitedDataProtector();
@@ -46,10 +48,13 @@ public sealed class GateAccessService
     /// Signed-in CMS users are not asked for the customer password when previewing inside the CMS, and also
     /// on the live site if that page has "skip for CMS users" switched on.
     /// </summary>
-    public bool IsEditorBypass(HttpContext http, PageCredential cred) =>
-        http.User.Identity?.IsAuthenticated == true
-        && (_mode.CurrentMode != ContextMode.Default || cred.SkipForCmsUsers)
-        && _o.EditorBypassRoles.Any(http.User.IsInRole);
+    public async Task<bool> IsEditorBypassAsync(HttpContext http, PageCredential cred)
+    {
+        if (!(_mode.CurrentMode != ContextMode.Default || cred.SkipForCmsUsers)) return false;
+        bool HasRole(System.Security.Claims.ClaimsPrincipal p) =>
+            p.Identity?.IsAuthenticated == true && _o.EditorBypassRoles.Any(p.IsInRole);
+        return await OptiIdSupport.FindAsync(http, _o, HasRole, _log) != null;
+    }
 
     private static string CookieName(Guid g) => CookiePrefix + g.ToString("N");
 
