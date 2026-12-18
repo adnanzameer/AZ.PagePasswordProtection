@@ -43,6 +43,14 @@ Sign in to the CMS as a CmsAdmin, WebAdmin or Administrator and go to **Admin ->
 2. The new password is shown once in a card. Copy it and send it to the customer.
 3. The page and everything below it now asks for the password.
 
+<!-- SCREENSHOT: the Page Passwords screen with the page tree. Save as img/page-tree.png, then remove the comment markers.
+![Page tree: choose a page to protect](img/page-tree.png)
+-->
+
+<!-- SCREENSHOT: the one-time password card after clicking Protect. Save as img/new-password.png.
+![New password card](img/new-password.png)
+-->
+
 **Manage protected pages**
 
 The **Protected pages** table lists every protected page. The page name links to the page in the CMS edit view.
@@ -55,9 +63,21 @@ The **Protected pages** table lists every protected page. The page name links to
 | **CMS users skip password** | Signed-in CMS users can view that page on the live site without the password. Off by default. |
 | **Remove** | Removes protection. The page becomes public again. |
 
+<!-- SCREENSHOT: the Protected pages table with Show, New password, CMS users skip password and Remove. Save as img/protected-pages.png.
+![Protected pages table](img/protected-pages.png)
+-->
+
 **Change the unlock page wording**
 
 Under **Unlock page text** on the same screen, editors can change the heading, intro text, password label, button text, browser tab title and the error messages shown on the password page. The wording applies to every protected page. Plain text only. Leave a field empty to use the default, or click **Reset to defaults**.
+
+<!-- SCREENSHOT: the Unlock page text form. Save as img/unlock-text-settings.png.
+![Unlock page text settings](img/unlock-text-settings.png)
+-->
+
+<!-- SCREENSHOT: the password prompt visitors see. Save as img/unlock-page.png.
+![Password prompt shown to visitors](img/unlock-page.png)
+-->
 
 **CMS users and previews**
 
